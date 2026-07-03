@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المانغا — القوائم الثمانية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#121212;
+    --paper:#F3EEE2;
+    --line:#1A1A1A;
+    --accent:#C6281E;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Tajawal', sans-serif;
+    background-image: radial-gradient(circle, rgba(18,18,18,0.06) 1px, transparent 1px);
+    background-size: 14px 14px;
+    min-height:100vh;
+    transition:background-color .25s ease, color .25s ease;
+  }
+  h1,h2,h3,.display{font-family:'Cairo', sans-serif;}
+  .en{ direction:ltr; unicode-bidi:isolate; font-family:'Cairo', sans-serif; }
+
+  button{
+    font-family:inherit;
+    font-size:inherit;
+    color:inherit;
+    cursor:pointer;
+    appearance:none;
+    border:none;
+    background:none;
+    padding:0;
+    margin:0;
+    text-align:inherit;
+  }
+
+  header.top{
+    padding: 5vh 6vw 3vh;
+    border-bottom:6px solid var(--ink);
+  }
+  header.top .eyebrow{
+    color:var(--accent); font-weight:700; letter-spacing:2px; margin-bottom:0.4rem;
+    font-size:1rem;
+  }
+  header.top h1{
+    font-size:clamp(2.2rem, 6vw, 4rem);
+    font-weight:900;
+    max-width:22ch;
+  }
+  header.top p{
+    margin-top:1rem;
+    max-width:60ch;
+    color:#3a3a3a;
+    line-height:1.9;
+    font-size:1.05rem;
+  }
+  body.dark header.top p{ color:#b8b2a0; }
+
+  /* UTILITY BAR: search / theme / random */
+  .utility-bar{
+    display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap;
+    margin-top:1.8rem;
+  }
+  .search-wrap{ position:relative; flex:1; min-width:220px; max-width:420px; }
+  #quickSearch{
+    width:100%; font-family:'Tajawal'; font-size:0.95rem;
+    border:2px solid var(--ink); background:var(--paper); color:var(--ink);
+    padding:0.65rem 1rem; border-radius:4px;
+  }
+  #quickSearch:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  #searchResults{
+    position:absolute; top:112%; right:0; left:0; background:#fff;
+    border:2px solid var(--ink); border-radius:4px; max-height:280px; overflow-y:auto;
+    z-index:30; box-shadow:5px 5px 0 var(--ink); display:none;
+  }
+  body.dark #searchResults{ background:#1c1a17; border-color:var(--ink); }
+  #searchResults button{
+    display:block; width:100%; font-family:'Cairo'; font-size:0.9rem;
+    padding:0.6rem 1rem; border-bottom:1px solid rgba(120,120,120,0.2);
+  }
+  #searchResults button:hover, #searchResults button:focus-visible{ background:rgba(198,40,30,0.12); outline:none; }
+
+  .icon-btn{
+    border:2px solid var(--ink); width:44px; height:44px; border-radius:4px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .icon-btn:hover, .icon-btn:focus-visible{ background:var(--ink); color:var(--paper); outline:none; }
+  .icon-btn svg{ width:20px; height:20px; }
+
+  #randomBtn{
+    border:2px solid var(--accent); color:var(--accent);
+    font-family:'Cairo'; font-weight:700; font-size:0.9rem;
+    padding:0.65rem 1.1rem; border-radius:4px; white-space:nowrap;
+  }
+  #randomBtn:hover, #randomBtn:focus-visible{ background:var(--accent); color:#fff; outline:none; }
+
+  /* HOME GRID */
+  #home{ padding:5vh 6vw; }
+  .tiles{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:1.2rem;
+  }
+  .tile{
+    width:100%;
+    border:3px solid var(--ink);
+    padding:2rem 1.5rem;
+    color:#fff;
+    position:relative;
+    min-height:170px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    box-shadow:6px 6px 0 var(--ink);
+    transition: transform .15s ease, box-shadow .15s ease;
+    overflow:hidden;
+  }
+  .tile:hover{ transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--ink); }
+  .tile:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
+  .tile::after{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.4) 100%);
+    pointer-events:none;
+  }
+  .tile > *{ position:relative; z-index:1; }
+  .tile .count{
+    position:absolute; top:0.9rem; left:1rem;
+    font-family:'Cairo'; font-weight:900; font-size:2.2rem;
+    opacity:0.35; z-index:1;
+  }
+  .tile h3{ font-size:1.5rem; font-weight:900; line-height:1.4; }
+  .tile span.sub{ font-size:0.85rem; opacity:0.9; margin-top:0.3rem; display:block; }
+
+  /* LIST VIEW */
+  #listView{ display:none; padding:5vh 6vw; }
+  .back-btn{
+    background:none; border:2px solid var(--ink); color:var(--ink);
+    font-family:'Tajawal'; font-weight:700; padding:0.5rem 1.2rem;
+    border-radius:4px; margin-bottom:2rem;
+  }
+  .back-btn:hover, .back-btn:focus-visible{ background:var(--ink); color:var(--paper); outline:none; }
+  .list-head{
+    display:flex; align-items:center; gap:1rem; margin-bottom:2.5rem;
+    border-bottom:3px solid var(--ink); padding-bottom:1rem; flex-wrap:wrap;
+  }
+  .list-head h2{ font-size:clamp(1.6rem,3vw,2.4rem); font-weight:900; }
+  .list-head .badge{
+    font-family:'Cairo'; font-weight:700; font-size:0.85rem;
+    color:#fff; padding:0.3rem 0.9rem; border-radius:2px;
+  }
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+    gap:1.5rem;
+  }
+  .card{
+    width:100%;
+    background:#fff; border:3px solid var(--ink);
+    box-shadow:6px 6px 0 var(--ink);
+    display:flex; flex-direction:column;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{ transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--ink); }
+  .card:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
+  body.dark .card{ background:#1c1a17; }
+  .cover{
+    height:150px;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    border-bottom:3px solid var(--ink);
+    overflow:hidden;
+  }
+  .cover::before{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,0.12) 0 8px, transparent 8px 16px);
+  }
+  .cover .glyph{
+    width:56px; height:56px; color:#fff; z-index:1;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
+  }
+  .bubble .glyph{ width:22px; height:22px; color:var(--ink); flex-shrink:0; }
+  .card-body{ padding:1.1rem 1.2rem 1.3rem; text-align:right; }
+  .card-body h4{ font-size:1.05rem; margin-bottom:0.5rem; line-height:1.4; }
+  .card-body p{ font-size:0.88rem; color:#333; line-height:1.75; }
+  body.dark .card-body p{ color:#c9c3b4; }
+  body.dark .card-body h4{ color:var(--ink); }
+
+  /* RECOMMENDER */
+  #recommender{ background:var(--ink); color:var(--paper); padding:6vh 6vw; margin-top:4vh; }
+  #recommender .section-head{
+    display:flex; align-items:center; gap:1rem; margin-bottom:2.5rem;
+    border-bottom:3px solid var(--paper); padding-bottom:1rem;
+  }
+  #recommender h2{ font-size:clamp(1.6rem,3vw,2.4rem); font-weight:900; }
+  #recommender .tag{
+    background:var(--accent); color:#fff; font-family:'Cairo'; font-weight:700;
+    font-size:0.85rem; padding:0.3rem 0.9rem; border-radius:2px;
+  }
+  .rec-box{ max-width:760px; margin:0 auto; text-align:center; }
+  .rec-box p.prompt{ font-size:clamp(1.1rem,2.2vw,1.5rem); margin-bottom:1.5rem; }
+  select#mangaSelect{
+    font-family:'Cairo'; font-weight:700; font-size:1.05rem;
+    background:var(--paper); color:var(--ink);
+    border:3px solid var(--accent); padding:0.6rem 1.2rem; border-radius:4px; cursor:pointer;
+    max-width:100%;
+  }
+  #recResults{ margin-top:2.5rem; display:grid; gap:1rem; text-align:right; }
+  .bubble{
+    background:var(--paper); color:var(--ink); border-radius:14px;
+    padding:1.1rem 1.5rem; animation:pop .3s ease;
+    display:flex; align-items:flex-start; gap:0.9rem;
+  }
+  .bubble .bubble-text{ flex:1; min-width:0; }
+  .bubble h5{ font-family:'Cairo'; font-size:1.05rem; margin-bottom:0.3rem; }
+  .bubble .from{ font-size:0.8rem; color:var(--accent); font-weight:700; margin-bottom:0.4rem; display:block; }
+  .bubble p{ font-size:0.88rem; color:#444; line-height:1.7; }
+  @keyframes pop{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  .hint{ margin-top:2rem; color:#9b9686; font-size:0.9rem; }
+
+  /* PERSONAL / TAGGED EXTRAS SECTION */
+  #extras{ padding:6vh 6vw; }
+  #extras .section-head-alt{
+    display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem;
+    border-bottom:3px solid var(--ink); padding-bottom:1rem; flex-wrap:wrap;
+  }
+  #extras .section-head-alt h2{ font-size:clamp(1.6rem,3vw,2.4rem); font-weight:900; }
+  #extras .tag-alt{
+    background:var(--accent); color:#fff; font-family:'Cairo'; font-weight:700;
+    font-size:0.85rem; padding:0.3rem 0.9rem; border-radius:2px;
+  }
+  .chip-filters{ display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:2rem; }
+  .chip-filter{
+    border:2px solid var(--ink); background:none; color:var(--ink);
+    font-family:'Cairo'; font-weight:700; font-size:0.82rem;
+    padding:0.4rem 1rem; border-radius:20px;
+  }
+  .chip-filter:hover, .chip-filter:focus-visible{ background:var(--ink); color:var(--paper); outline:none; }
+  .chip-filter.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  .extras-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(170px, 1fr));
+    gap:1.4rem;
+  }
+  .extra-card{
+    background:#0f0e0c; border:3px solid var(--ink);
+    box-shadow:6px 6px 0 var(--ink);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .extra-card:hover{ transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--ink); }
+  .extra-cover{ position:relative; width:100%; line-height:0; }
+  .extra-cover img{ width:100%; height:auto; display:block; }
+  .extra-cover .cover-caption{
+    position:absolute; inset:auto 0 0 0;
+    background:linear-gradient(0deg, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.65) 50%, transparent 100%);
+    padding:2.4rem 0.9rem 0.8rem;
+  }
+  .extra-cover .cover-caption h4{ color:#fff; font-size:1.02rem; line-height:1.35; }
+  .extra-cover .chapters-badge{
+    position:absolute; top:0.6rem; left:0.6rem;
+    background:var(--accent); color:#fff; font-family:'Cairo'; font-weight:700;
+    font-size:0.72rem; padding:0.25rem 0.6rem; border-radius:20px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.4);
+  }
+  .extra-body{ padding:0.9rem 1rem 1.1rem; text-align:right; background:#fff; }
+  body.dark .extra-body{ background:#1c1a17; }
+  .extra-tags{ display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.6rem; }
+  .extra-tags .chip{
+    font-size:0.7rem; font-family:'Cairo'; font-weight:700;
+    background:var(--paper); border:1.5px solid var(--ink); color:var(--ink);
+    padding:0.15rem 0.55rem; border-radius:20px;
+  }
+  body.dark .extra-tags .chip{ background:#141210; }
+  .extra-body p{ font-size:0.85rem; color:#333; line-height:1.7; }
+  body.dark .extra-body p{ color:#c9c3b4; }
+  .empty-msg{ color:#7a7568; font-size:0.95rem; padding:2rem 0; }
+
+  footer{ padding:3rem 6vw; text-align:center; font-size:0.85rem; color:#6b6b6b; border-top:3px solid var(--ink); }
+
+  /* DARK MODE */
+  body.dark{ --ink:#EDE8DA; --paper:#141210; }
+  body.dark .card-body p{ color:#c9c3b4; }
+  body.dark select#mangaSelect{ background:#1c1a17; color:var(--ink); }
+  body.dark #recommender{ background:#0c0a08; }
+
+  /* BACK TO TOP */
+  #backToTop{
+    position:fixed; bottom:2rem; left:2rem; width:48px; height:48px;
+    border-radius:50%; background:var(--ink); color:var(--paper);
+    display:none; align-items:center; justify-content:center;
+    box-shadow:3px 3px 0 rgba(0,0,0,0.3); z-index:40;
+  }
+  #backToTop.show{ display:flex; }
+  #backToTop:hover, #backToTop:focus-visible{ opacity:0.85; outline:none; }
+  #backToTop svg{ width:20px; height:20px; }
+
+  @media (prefers-reduced-motion: reduce){ .tile, .card, .bubble, #backToTop{ transition:none; animation:none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">دليل قارئ المانغا</div>
+  <h1>ثماني قوائم، عالم واحد كامل من المانغا</h1>
+  <p>كل خانة تحتوي قائمة مختارة بعناية. اضغط عليها باش تشوف العناوين، وتحت لقيت أداة ترشيح تقترحلك عناوين قريبة من اللي عجبك.</p>
+
+  <div class="utility-bar">
+    <div class="search-wrap">
+      <label for="quickSearch" class="visually-hidden" style="position:absolute;left:-9999px;">دور على عنوان</label>
+      <input id="quickSearch" type="text" dir="auto" placeholder="دور على مانغا... مثال: Berserk" autocomplete="off">
+      <div id="searchResults" role="listbox" aria-live="polite"></div>
+    </div>
+    <button id="randomBtn" type="button">🎲 اقترح عليا وحدة</button>
+    <button id="themeToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="بدّل الوضع الليلي/النهاري"></button>
+  </div>
+</header>
+
+<main id="home">
+  <div class="tiles" id="tilesGrid"></div>
+</main>
+
+<section id="listView">
+  <button class="back-btn" type="button" onclick="goHome()">→ رجوع للقوائم</button>
+  <div class="list-head">
+    <h2 id="listTitle"></h2>
+    <span class="badge" id="listBadge"></span>
+  </div>
+  <div class="cards" id="listCards"></div>
+</section>
+
+<section id="extras">
+  <div class="section-head-alt">
+    <h2>📚 قائمتي الشخصية</h2>
+    <span class="tag-alt">تتزاد يوميًا</span>
+  </div>
+  <div class="chip-filters" id="tagFilters"></div>
+  <div class="extras-grid" id="extrasGrid"></div>
+  <p class="empty-msg" id="extrasEmpty">لسة ما زدت حتى مانغا هوني — ابعثلي الاسم، الغلاف، الـ tags، الوصف، وعدد الفصول، ونبدا القائمة 👇</p>
+</section>
+
+<section id="recommender">
+  <div class="section-head">
+    <h2>لو أعجبك... ستعجبك</h2>
+    <span class="tag">مقترح لك</span>
+  </div>
+  <div class="rec-box">
+    <p class="prompt">اختار مانغا قريتها وعجبتك 👇</p>
+    <select id="mangaSelect" onchange="showRecommendations()">
+      <option value="">— اختار عنوان —</option>
+    </select>
+    <div id="recResults"></div>
+    <p class="hint" id="hintText">الاقتراحات باش تبان هوني، مبنية على عدد القوائم المشتركة بين العناوين — كل ما زاد الاشتراك، زاد الترشيح قوي.</p>
+  </div>
+</section>
+
+<footer>لوحة المانغا — دليل بسيط للقراء الجداد، مبني بحب لعالم المانغا.</footer>
+
+<button id="backToTop" type="button" aria-label="ارجع لفوق">
+  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 48 L32 16 M18 30 L32 16 L46 30"/></svg>
+</button>
+
+<script>
+/* ============ DATA ============ */
+const CATS = [
+  { key:'weird', name:'أغرب الأعمال', color:'#7B3FA0',
+    items:["Dandadan","Fire Punch","Chainsaw Man","Goodnight Punpun","Blame!","Dorohedoro","Ultra Heaven","Homunculus","Land of the Lustrous","Dead Dead Demon's Dededede Destruction","MPD Psycho","Aku no Hana","Bibliomania","The Voynich Hotel","Freesia"] },
+  { key:'beginner', name:'أفضل للمبتدئين', color:'#2E8B57',
+    items:["Death Note","Fullmetal Alchemist","Spy x Family","Blue Lock","One Punch Man","Haikyu!!","The Promised Neverland","Frieren: Beyond Journey's End","Sakamoto Days","Dandadan"] },
+  { key:'philosophical', name:'الأعمق فلسفيًا', color:'#2C3E63',
+    items:["Berserk","Vagabond","The Climber","Monster","Goodnight Punpun","Homunculus","20th Century Boys","Pluto","Land of the Lustrous","Blame!","Innocent","Fire Punch","Billy Bat","Tekkon Kinkreet"] },
+  { key:'underrated', name:'El Underrated', color:'#1F7A7A',
+    items:["Spirit Circle","Holyland","The Horizon","Ultra Heaven","Freesia","Bibliomania","Innocent","The Climber","Kasane","Onanie Master Kurosawa","Bokurano","Eden: It's an Endless World!","A Bride's Story","Shigurui","Yokohama Kaidashi Kikou"] },
+  { key:'fantasy', name:'الفانتازيا', color:'#D97B29',
+    items:["Berserk","Made in Abyss","Frieren: Beyond Journey's End","Witch Hat Atelier","Dungeon Meshi","Magi: The Labyrinth of Magic","Land of the Lustrous","Claymore","Dorohedoro","Pandora Hearts","The Ancient Magus' Bride","Mushishi","Helck","Nausicaä of the Valley of the Wind"] },
+  { key:'dark', name:'السوداوية', color:'#7A1F2B',
+    items:["Berserk","Fire Punch","Homunculus","I Am a Hero","Goodnight Punpun","Devilman","Shigurui","Uzumaki","Tomie","Innocent","Kasane","Blood on the Tracks","Blame!","Aku no Hana"] },
+  { key:'romance', name:'الرومنسية', color:'#C6437A',
+    items:["Horimiya","Kaguya-sama: Love Is War","Fruits Basket","Your Lie in April","A Silent Voice","My Dress-Up Darling","Ao Haru Ride","I Want to Eat Your Pancreas","Kimi ni Todoke","Domestic Girlfriend","Nana","Orange","Lovely★Complex","Tonikawa: Over the Moon for You"] },
+  { key:'mixed', name:'قائمة خاصة متنوعة', color:'#4A3F8C',
+    items:["Berserk","Vinland Saga","Fire Punch","The Horizon","Goodbye, Eri","Just Listen to the Song","Chainsaw Man","Juujika no Rokunin","Tenkuu Shinpan","Kimi ni Todoke","Solo Leveling","Ijiranaide, Nagatoro-san","Look Back","Death Note","Claymore","Jibaku Shounen Hanako-kun","Kagurabachi","Tokyo Ghoul","Kingdom","Gangsta","Dorohedoro","Call of the Night","Blame!","The Fragrant Flower Blooms With Dignity","Medaka Box","Pluto","Komi-san wa Komyushou Desu","20th Century Boys","Nana"] }
+];
+
+const DESC = {
+"Dandadan":"أكشن خارق كوميدي يمزج بين الأشباح والفضائيين بجرأة وخيال بلا حدود.",
+"Fire Punch":"عالم ما بعد الكارثة، انتقام وحرق داخلي يتحول لتأمل قاسي في الألم والفن.",
+"Chainsaw Man":"أكشن دموي سريع الإيقاع، بطل بسيط في عالم وحوش لا يرحم.",
+"Goodnight Punpun":"نمو نفسي مؤلم لطفل يتحول لمراهق مكسور، مرسوم برمزية بصرية مميزة.",
+"Blame!":"عالم صناعي لا نهائي، صمت وعزلة تكنولوجية برسم معماري خانق.",
+"Dorohedoro":"عالم قذر بسحر أسود وفكاهة سوداء ووحوش بلا منطق واضح.",
+"Ultra Heaven":"رحلة مخدرات فضائية غريبة تتحول لكابوس بصري نفسي.",
+"Homunculus":"انهيار نفسي تدريجي بعد عملية ثقب جمجمة تكشف حقائق مخفية عن الناس.",
+"Land of the Lustrous":"كائنات بلورية خالدة تخوض حرباً وجودية بجمالية بصرية فريدة. (تُعرف أيضاً بـ Houseki no Kuni)",
+"Dead Dead Demon's Dededede Destruction":"مراهقات عاديات يعشن حياتهن اليومية تحت ظل سفينة فضائية معلقة فوق طوكيو.",
+"MPD Psycho":"تحقيقات جرائم مركبة مع بطل يعاني اضطراب هوية تفارقي.",
+"Aku no Hana":"مراهقة مضطربة تتحول لكابوس نفسي بعد قرار متهور واحد.",
+"Bibliomania":"قصص قصيرة غريبة تدور حول هوس الكتب وحدود الواقع.",
+"The Voynich Hotel":"فندق غامض وحكايات رعب متفرقة بأجواء ثقيلة وغير مريحة.",
+"Freesia":"عالم قاتم لصيادي مكافآت في مجتمع أباح القتل قانونياً.",
+"Death Note":"مطاردة ذهنية بين عبقري يريد تطهير العالم ومحقق غامض يطارده.",
+"Fullmetal Alchemist":"إخوان يبحثون عن حجر الفلاسفة ليصلحوا خطأ ارتكبوه في طفولتهم.",
+"Spy x Family":"جاسوس وقاتلة ويتيمة يشكلون عائلة مزيفة تتحول لحقيقية بالتدريج.",
+"Blue Lock":"برنامج قاسي يصنع مهاجم كرة قدم أناني بما يكفي ليقود منتخب اليابان.",
+"One Punch Man":"بطل يهزم كل خصومه بلكمة وحيدة، ويعاني من الملل بدل الخطر.",
+"Haikyu!!":"فريق كرة طائرة مدرسي يحاول يوصل للقمة بروح جماعية عالية.",
+"The Promised Neverland":"أطفال يكتشفون حقيقة مرعبة عن الدار اللي تربوا فيها.",
+"Frieren: Beyond Journey's End":"ساحرة خالدة تتعلم معنى الوقت بعد موت رفاق مغامرتها.",
+"Sakamoto Days":"عميل سري متقاعد وسمين يحاول يحمي عائلته بلا ما يقتل حد.",
+"Berserk":"محارب وحيد يواجه لعنة وقدر مظلم بعد خيانة صديقه المقرب.",
+"Vagabond":"رحلة مبارز يبحث عن معنى القوة الحقيقية أبعد من القتل.",
+"The Climber":"متسلق جبال منعزل يواجه الطبيعة بصمت وعناد بلا بطولة مصطنعة. (يُعرف أيضاً بـ Kokou no Hito)",
+"Monster":"طبيب ينقذ حياة طفل يتحول لاحقاً لقاتل متسلسل، ويطارده الشعور بالذنب.",
+"20th Century Boys":"أصدقاء طفولة يكتشفون أن لعبتهم القديمة تتحقق كنبوءة مرعبة.",
+"Pluto":"تحقيق روبوتي فلسفي حول معنى الكراهية والانتقام والإنسانية.",
+"Innocent":"سيرة جلاد فرنسي في القرن الثامن عشر، عنف ورثاء بصري كثيف.",
+"Billy Bat":"مؤامرة تاريخية ممتدة عبر عقود حول رسمة واحدة تغير مجرى الأحداث.",
+"Tekkon Kinkreet":"طفلان شارع يدافعان عن مدينتهما بعنف وبراءة متناقضين.",
+"Spirit Circle":"تناسخ أرواح عبر أجيال يكشف حلقة انتقام وحب معقدة.",
+"Holyland":"مراهق منبوذ يتعلم 
